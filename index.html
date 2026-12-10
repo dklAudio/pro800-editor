@@ -106,22 +106,20 @@
   .card .k { font: 700 12px/1 "SF Mono", Menlo, monospace; color: var(--led); letter-spacing: .12em; margin-bottom: 14px; display: block; }
 
   /* Screenshots */
-  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-  .shot { margin: 0; cursor: zoom-in; }
-  .shot.big { grid-column: 1 / -1; }
-  .shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line);
-    box-shadow: 0 18px 40px rgba(0,0,0,.45); transition: transform .2s, border-color .2s; }
-  .shot:hover img { transform: translateY(-3px); border-color: #5a1d1a; }
-  .shot figcaption { color: var(--quiet); font-size: 14px; margin-top: 10px; }
-  .shot figcaption b { color: var(--ink); font-weight: 600; }
-  .viewer { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; overflow: visible; }
-  .viewer::backdrop { background: rgba(0,0,0,.88); }
-  .viewer img { display: block; max-width: 96vw; max-height: 86vh; border-radius: 10px; }
-  .viewer p { color: var(--ink); text-align: center; margin: 12px 0 0; font-size: 15px; }
-  .viewer button { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%;
-    border: 1px solid var(--line); background: rgba(26,26,27,.85); color: var(--ink); font-size: 24px; cursor: pointer; }
-  .viewer .prev { left: 16px; } .viewer .next { right: 16px; }
-  .viewer .close { top: 28px; right: 16px; transform: none; font-size: 20px; }
+  .stage { margin: 0; }
+  .stage img { display: block; width: 100%; height: auto; aspect-ratio: 2000 / 1213; border-radius: 10px;
+    border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0,0,0,.45); transition: opacity .18s; }
+  .stage img.fading { opacity: .35; }
+  .stage figcaption { color: var(--quiet); font-size: 15px; margin-top: 12px; min-height: 1.5em; }
+  .stage figcaption b { color: var(--ink); font-weight: 600; }
+  .thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 18px; }
+  .thumb { padding: 0; border: 0; background: none; cursor: pointer; color: var(--quiet); font: 600 13px/1.3 var(--font); text-align: left; }
+  .thumb img { display: block; width: 100%; height: auto; border-radius: 8px; border: 2px solid var(--line);
+    opacity: .6; transition: opacity .2s, border-color .2s, transform .2s; }
+  .thumb span { display: block; margin-top: 8px; }
+  .thumb:hover img { opacity: .9; transform: translateY(-2px); }
+  .thumb[aria-current="true"] img { opacity: 1; border-color: var(--led); }
+  .thumb[aria-current="true"] span { color: var(--ink); }
 
   /* Install */
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
@@ -141,7 +139,8 @@
   @media (max-width: 860px) {
     .hero .wrap { grid-template-columns: 1fr; }
     .grid, .steps { grid-template-columns: 1fr; }
-    .shots { grid-template-columns: 1fr 1fr; }
+    .thumbs { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .thumb span { display: none; }
     nav a:not(.nav-donate) { display: none; }
   }
 </style>
@@ -203,21 +202,19 @@
   <section id="screenshots">
     <div class="wrap">
       <h2>See it</h2>
-      <p class="sub">The same panel in the app and in both plugins. Click a picture to see it full size.</p>
-      <div class="shots">
-        <figure class="shot big" data-full="assets/shots/main.jpg"><img src="assets/shots/main.jpg" alt="PRO-800 Editor: The panel" loading="lazy" width="2000" height="1213"><figcaption><b>The panel</b>: every parameter on one screen, by name.</figcaption></figure>
-        <figure class="shot" data-full="assets/shots/library.jpg"><img src="assets/shots/library-small.jpg" alt="PRO-800 Editor: Library" loading="lazy" width="900" height="546"><figcaption><b>Library</b>: unlimited sounds saved on your computer, in categories.</figcaption></figure>
-        <figure class="shot" data-full="assets/shots/settings.jpg"><img src="assets/shots/settings-small.jpg" alt="PRO-800 Editor: Settings" loading="lazy" width="900" height="546"><figcaption><b>Settings</b>: the synth's global settings, MIDI ports and audio inputs.</figcaption></figure>
-        <figure class="shot" data-full="assets/shots/tune.jpg"><img src="assets/shots/tune-small.jpg" alt="PRO-800 Editor: Tune" loading="lazy" width="900" height="546"><figcaption><b>Tune</b>: per-note tuning and the unison chord.</figcaption></figure>
-        <figure class="shot" data-full="assets/shots/backup.jpg"><img src="assets/shots/backup-small.jpg" alt="PRO-800 Editor: Backup" loading="lazy" width="900" height="546"><figcaption><b>Backup</b>: save and recall all 400 presets at once.</figcaption></figure>
+      <p class="sub">The same panel in the app and in both plugins. Pick a picture below to see it here.</p>
+      <figure class="stage">
+        <img id="stage" src="assets/shots/main.jpg" alt="PRO-800 Editor: The panel" width="2000" height="1213">
+        <figcaption id="stage-caption"><b>The panel</b>: every parameter on one screen, by name.</figcaption>
+      </figure>
+      <div class="thumbs">
+        <button class="thumb" type="button" data-full="assets/shots/main.jpg" data-caption="&lt;b&gt;The panel&lt;/b&gt;: every parameter on one screen, by name." aria-current="true"><img src="assets/shots/main-small.jpg" alt="PRO-800 Editor: The panel" loading="lazy" width="900" height="546"><span>The panel</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/library.jpg" data-caption="&lt;b&gt;Library&lt;/b&gt;: unlimited sounds saved on your computer, in categories."><img src="assets/shots/library-small.jpg" alt="PRO-800 Editor: Library" loading="lazy" width="900" height="546"><span>Library</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/settings.jpg" data-caption="&lt;b&gt;Settings&lt;/b&gt;: the synth's global settings, MIDI ports and audio inputs."><img src="assets/shots/settings-small.jpg" alt="PRO-800 Editor: Settings" loading="lazy" width="900" height="546"><span>Settings</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/tune.jpg" data-caption="&lt;b&gt;Tune&lt;/b&gt;: per-note tuning and the unison chord."><img src="assets/shots/tune-small.jpg" alt="PRO-800 Editor: Tune" loading="lazy" width="900" height="546"><span>Tune</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/backup.jpg" data-caption="&lt;b&gt;Backup&lt;/b&gt;: save and recall all 400 presets at once."><img src="assets/shots/backup-small.jpg" alt="PRO-800 Editor: Backup" loading="lazy" width="900" height="546"><span>Backup</span></button>
       </div>
     </div>
-    <dialog class="viewer" id="viewer" aria-label="Screenshot">
-      <img alt=""><p></p>
-      <button class="close" aria-label="Close">✕</button>
-      <button class="prev" aria-label="Previous">‹</button>
-      <button class="next" aria-label="Next">›</button>
-    </dialog>
   </section>
 
   <section id="install">
@@ -275,26 +272,25 @@
 </script>
 <script>
   (function () {
-    var shots = [].slice.call(document.querySelectorAll(".shot"));
-    var viewer = document.getElementById("viewer");
-    var img = viewer.querySelector("img"), caption = viewer.querySelector("p"), at = 0;
-    function show(i) {
-      at = (i + shots.length) % shots.length;
-      img.src = shots[at].dataset.full;
-      img.alt = shots[at].querySelector("img").alt;
-      caption.innerHTML = shots[at].querySelector("figcaption").innerHTML;
-    }
-    shots.forEach(function (shot, i) {
-      shot.addEventListener("click", function () { show(i); viewer.showModal(); });
-    });
-    viewer.querySelector(".close").onclick = function () { viewer.close(); };
-    viewer.querySelector(".prev").onclick = function () { show(at - 1); };
-    viewer.querySelector(".next").onclick = function () { show(at + 1); };
-    viewer.addEventListener("click", function (e) { if (e.target === viewer) viewer.close(); });
-    document.addEventListener("keydown", function (e) {
-      if (!viewer.open) return;
-      if (e.key === "ArrowLeft") show(at - 1);
-      if (e.key === "ArrowRight") show(at + 1);
+    var stage = document.getElementById("stage"), caption = document.getElementById("stage-caption");
+    var thumbs = [].slice.call(document.querySelectorAll(".thumb"));
+    // Load the big pictures ahead, so switching is instant.
+    thumbs.forEach(function (t) { new Image().src = t.dataset.full; });
+    thumbs.forEach(function (thumb) {
+      thumb.addEventListener("click", function () {
+        if (thumb.getAttribute("aria-current") === "true") return;
+        thumbs.forEach(function (t) { t.removeAttribute("aria-current"); });
+        thumb.setAttribute("aria-current", "true");
+        stage.classList.add("fading");
+        var next = new Image();
+        next.onload = function () {
+          stage.src = thumb.dataset.full;
+          stage.alt = thumb.querySelector("img").alt;
+          caption.innerHTML = thumb.dataset.caption;
+          stage.classList.remove("fading");
+        };
+        next.src = thumb.dataset.full;
+      });
     });
   })();
 </script>
