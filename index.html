@@ -105,6 +105,24 @@
   .card.hot h3 { font-size: 20px; }
   .card .k { font: 700 12px/1 "SF Mono", Menlo, monospace; color: var(--led); letter-spacing: .12em; margin-bottom: 14px; display: block; }
 
+  /* Screenshots */
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .shot { margin: 0; cursor: zoom-in; }
+  .shot.big { grid-column: 1 / -1; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line);
+    box-shadow: 0 18px 40px rgba(0,0,0,.45); transition: transform .2s, border-color .2s; }
+  .shot:hover img { transform: translateY(-3px); border-color: #5a1d1a; }
+  .shot figcaption { color: var(--quiet); font-size: 14px; margin-top: 10px; }
+  .shot figcaption b { color: var(--ink); font-weight: 600; }
+  .viewer { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; overflow: visible; }
+  .viewer::backdrop { background: rgba(0,0,0,.88); }
+  .viewer img { display: block; max-width: 96vw; max-height: 86vh; border-radius: 10px; }
+  .viewer p { color: var(--ink); text-align: center; margin: 12px 0 0; font-size: 15px; }
+  .viewer button { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%;
+    border: 1px solid var(--line); background: rgba(26,26,27,.85); color: var(--ink); font-size: 24px; cursor: pointer; }
+  .viewer .prev { left: 16px; } .viewer .next { right: 16px; }
+  .viewer .close { top: 28px; right: 16px; transform: none; font-size: 20px; }
+
   /* Install */
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
   .steps li { list-style: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 24px; color: var(--quiet); font-size: 15.5px; }
@@ -123,6 +141,7 @@
   @media (max-width: 860px) {
     .hero .wrap { grid-template-columns: 1fr; }
     .grid, .steps { grid-template-columns: 1fr; }
+    .shots { grid-template-columns: 1fr 1fr; }
     nav a:not(.nav-donate) { display: none; }
   }
 </style>
@@ -134,6 +153,7 @@
     <a class="brand" href="#"><img src="assets/logo.png" alt="">dklAudio</a>
     <nav>
       <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
       <a href="#install">Install</a>
       <a class="nav-donate" href="#support">Donate</a>
     </nav>
@@ -178,6 +198,26 @@
         <div class="card"><span class="k">TEMPO</span><h3>Tempo &amp; LFO sync</h3><p>Copy your DAW's tempo to the synth, and set the LFO speed from a note length.</p></div>
       </div>
     </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="wrap">
+      <h2>See it</h2>
+      <p class="sub">The same panel in the app and in both plugins. Click a picture to see it full size.</p>
+      <div class="shots">
+        <figure class="shot big" data-full="assets/shots/main.jpg"><img src="assets/shots/main.jpg" alt="PRO-800 Editor: The panel" loading="lazy" width="2000" height="1213"><figcaption><b>The panel</b>: every parameter on one screen, by name.</figcaption></figure>
+        <figure class="shot" data-full="assets/shots/library.jpg"><img src="assets/shots/library-small.jpg" alt="PRO-800 Editor: Library" loading="lazy" width="900" height="546"><figcaption><b>Library</b>: unlimited sounds saved on your computer, in categories.</figcaption></figure>
+        <figure class="shot" data-full="assets/shots/settings.jpg"><img src="assets/shots/settings-small.jpg" alt="PRO-800 Editor: Settings" loading="lazy" width="900" height="546"><figcaption><b>Settings</b>: the synth's global settings, MIDI ports and audio inputs.</figcaption></figure>
+        <figure class="shot" data-full="assets/shots/tune.jpg"><img src="assets/shots/tune-small.jpg" alt="PRO-800 Editor: Tune" loading="lazy" width="900" height="546"><figcaption><b>Tune</b>: per-note tuning and the unison chord.</figcaption></figure>
+        <figure class="shot" data-full="assets/shots/backup.jpg"><img src="assets/shots/backup-small.jpg" alt="PRO-800 Editor: Backup" loading="lazy" width="900" height="546"><figcaption><b>Backup</b>: save and recall all 400 presets at once.</figcaption></figure>
+      </div>
+    </div>
+    <dialog class="viewer" id="viewer" aria-label="Screenshot">
+      <img alt=""><p></p>
+      <button class="close" aria-label="Close">✕</button>
+      <button class="prev" aria-label="Previous">‹</button>
+      <button class="next" aria-label="Next">›</button>
+    </dialog>
   </section>
 
   <section id="install">
@@ -230,6 +270,31 @@
     v.play().catch(function () {
       v.muted = true; v.play(); b.hidden = false;
       events.forEach(function (e) { addEventListener(e, sound); });
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var shots = [].slice.call(document.querySelectorAll(".shot"));
+    var viewer = document.getElementById("viewer");
+    var img = viewer.querySelector("img"), caption = viewer.querySelector("p"), at = 0;
+    function show(i) {
+      at = (i + shots.length) % shots.length;
+      img.src = shots[at].dataset.full;
+      img.alt = shots[at].querySelector("img").alt;
+      caption.innerHTML = shots[at].querySelector("figcaption").innerHTML;
+    }
+    shots.forEach(function (shot, i) {
+      shot.addEventListener("click", function () { show(i); viewer.showModal(); });
+    });
+    viewer.querySelector(".close").onclick = function () { viewer.close(); };
+    viewer.querySelector(".prev").onclick = function () { show(at - 1); };
+    viewer.querySelector(".next").onclick = function () { show(at + 1); };
+    viewer.addEventListener("click", function (e) { if (e.target === viewer) viewer.close(); });
+    document.addEventListener("keydown", function (e) {
+      if (!viewer.open) return;
+      if (e.key === "ArrowLeft") show(at - 1);
+      if (e.key === "ArrowRight") show(at + 1);
     });
   })();
 </script>
