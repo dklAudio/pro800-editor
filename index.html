@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRO-800 Editor by dklAudio: free editor for the Behringer PRO-800</title>
+<meta name="description" content="A free VST3 and Audio Unit plugin, plus an app, for the Behringer PRO-800 on Mac, and a VST3 beta for Windows. Every parameter by name, the synth's sound right on the track, and unlimited presets on your computer.">
+<link rel="icon" href="assets/logo.png">
+<style>
+  /*
+    Links:
+      - .download href: the newest disk image on GitHub Releases (scripts/build-dmg.sh makes it)
+      - .donate href:   https://ko-fi.com/dklaudio
+  */
+  :root {
+    --panel: #1a1a1b;
+    --panel-2: #232324;
+    --ink: #efeee9;
+    --quiet: #a9a8a4;
+    --line: #3a3a3c;
+    --led: #ff3830;
+    --led-dim: #3a0e0c;
+    --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--panel); color: var(--ink);
+    font: 17px/1.55 var(--font); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; letter-spacing: .02em; }
+  .brand img { width: 34px; height: 34px; border-radius: 50%; }
+  nav a { margin-left: 22px; text-decoration: none; color: var(--quiet); font-size: 15px; }
+  nav a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; padding: 72px 0 80px;
+    background: radial-gradient(ellipse at 75% 40%, #3a1312 0%, transparent 60%); }
+  .hero-bg { position: absolute; inset: 0; perspective: 1100px; pointer-events: none; }
+  .hero-bg::before {
+    content: ""; position: absolute; inset: 0;
+    background: url("assets/synth-render.jpg") 70% 55% / cover no-repeat;
+    opacity: .55;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 50%);
+  }
+  .hero-bg::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, var(--panel) 0%, rgba(26,26,27,.8) 35%, rgba(26,26,27,.25) 100%),
+                linear-gradient(0deg, var(--panel) 0%, transparent 30%); }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+  .led {
+    display: inline-block; font: 700 15px/1 "SF Mono", Menlo, monospace; letter-spacing: .18em;
+    color: var(--led); background: #0f0505; border: 1px solid #2c0f0e; border-radius: 4px;
+    padding: 8px 12px; text-shadow: 0 0 8px rgba(255,56,48,.7);
+  }
+  h1 { font-size: clamp(38px, 5.4vw, 62px); line-height: 1.04; margin: 22px 0 18px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--led); }
+  .lead { font-size: 20px; color: var(--quiet); max-width: 34em; margin: 0 0 32px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 8px;
+    font-weight: 700; text-decoration: none; font-size: 17px; transition: transform .12s, background .12s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .download { background: var(--ink); color: var(--panel); }
+  .download:hover { background: #fff; }
+  .donate { background: var(--led); color: #fff; box-shadow: 0 0 24px rgba(255,56,48,.35); }
+  .donate:hover { background: #ff5049; }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--quiet); }
+  /* A wide player card: the upright video in the middle, a blurred still of it filling the sides. */
+  .player {
+    position: relative; justify-self: center; width: min(520px, 100%); aspect-ratio: 4 / 5; border-radius: 12px;
+    overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.6); background: #000;
+  }
+  .player::before {
+    content: ""; position: absolute; inset: -40px; background: url(assets/poster-v2.jpg) center / cover;
+    filter: blur(36px) brightness(.45) saturate(1.2);
+  }
+  .player video { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .sound {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 2;
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 0; border-radius: 999px;
+    background: var(--led); color: #fff; font: 700 15px/1 var(--font); cursor: pointer;
+    box-shadow: 0 0 24px rgba(255,56,48,.5); animation: pulse 1.6s ease-in-out infinite;
+  }
+  .sound[hidden] { display: none; }
+  @keyframes pulse { 50% { box-shadow: 0 0 6px rgba(255,56,48,.2); } }
+
+  /* Sections */
+  section { padding: 84px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 34px; margin: 0 0 12px; letter-spacing: -.01em; }
+  .sub { color: var(--quiet); margin: 0 0 44px; max-width: 40em; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--quiet); font-size: 15.5px; }
+  .card.hot { border-color: #5a1d1a; background: linear-gradient(180deg, #2a1514 0%, var(--panel-2) 100%); }
+  .card.hot h3 { font-size: 20px; }
+  .card .k { font: 700 12px/1 "SF Mono", Menlo, monospace; color: var(--led); letter-spacing: .12em; margin-bottom: 14px; display: block; }
+
+  /* Install */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+  .steps li { list-style: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 24px; color: var(--quiet); font-size: 15.5px; }
+  .steps li::before { counter-increment: s; content: counter(s); display: block; font: 700 28px/1 var(--font); color: var(--ink); margin-bottom: 10px; }
+  .steps strong { color: var(--ink); }
+  .steps { padding: 0; margin: 0; }
+
+  /* Donate */
+  .support { text-align: center; background: radial-gradient(ellipse at 50% 0%, #2e1110 0%, transparent 65%); }
+  .support .sub { margin-left: auto; margin-right: auto; }
+  .heart { font-size: 40px; display: block; margin-bottom: 8px; }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--quiet); font-size: 13px; }
+  footer .wrap { display: flex; gap: 24px; justify-content: space-between; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .grid, .steps { grid-template-columns: 1fr; }
+    nav a:not(.nav-donate) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/logo.png" alt="">dklAudio</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a class="nav-donate" href="#support">Donate</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <div>
+        <span class="led">PRO-800 EDITOR · FREE</span>
+        <h1>See every knob.<br><em>No more number codes.</em></h1>
+        <p class="lead">A free plugin and app for the Behringer PRO-800, for Mac, as VST3 and Audio Unit. It plays like any instrument plugin, with the synth's sound coming back on the same track. Every parameter is shown by name, and your presets are no longer limited to 400 slots.</p>
+        <div class="ctas">
+          <a class="btn download" href="https://github.com/dklAudio/pro800-editor/releases/latest/download/PRO-800-Editor-Mac.dmg">Download for Mac</a>
+          <a class="btn download" href="https://github.com/dklAudio/pro800-editor/releases/download/windows-beta-0.4.1/PRO-800-Editor-Windows-beta-Setup.exe">Windows (beta)</a>
+          <a class="btn donate" href="https://ko-fi.com/dklaudio" target="_blank" rel="noopener">♥ Donate</a>
+        </div>
+        <p class="meta">Version 0.4.1 · VST3, Audio Unit and app · macOS 14+, Apple silicon · <a href="assets/PRO-800-Editor-Manual.pdf">Manual (PDF)</a><br>Windows beta: the VST3 plugin for 64-bit Windows 10 and 11. Not yet tested on Windows; it edits sounds live but can't save to the synth yet · <a href="assets/Read-Me-First-Windows.pdf">Windows guide (PDF)</a></p>
+      </div>
+      <div class="player">
+        <button class="sound" id="sound" type="button" hidden>&#128266; Tap for sound</button>
+        <video id="ad" src="assets/ad-v2.mp4" poster="assets/poster-v2.jpg" autoplay playsinline controls preload="auto"></video>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Sound design without guessing</h2>
+      <p class="sub">The PRO-800 hides much of its sound behind number-key menus. The editor puts all of it on one screen.</p>
+      <div class="grid">
+        <div class="card hot"><span class="k">AUDIO</span><h3>Plays like any instrument VST</h3><p>The synth's sound comes back through the plugin. Load it on one track, play, and you hear and record the PRO-800 right there. No extra audio track and no routing.</p></div>
+        <div class="card hot"><span class="k">LIBRARY</span><h3>Unlimited presets on your computer</h3><p>Save sounds to a library on your computer, sorted into categories. You are no longer limited to the 400 slots on the synth.</p></div>
+        <div class="card hot"><span class="k">BACKUP</span><h3>Back up and recall full banks</h3><p>Save all 400 presets and the settings in one go. Recall everything at once, or just one preset. Whatever gets replaced is backed up first.</p></div>
+        <div class="card"><span class="k">PANEL</span><h3>Every parameter by name</h3><p>Oscillators, filter, envelopes, LFO, vibrato, velocity, aftertouch, wheels and arpeggiator, all visible at once. No more number-key menus.</p></div>
+        <div class="card"><span class="k">SYNC</span><h3>Two-way sync</h3><p>Move a control in the editor and you hear it right away. Turn a knob or change preset on the synth and the editor follows.</p></div>
+        <div class="card"><span class="k">AUTOMATION</span><h3>Automate every knob</h3><p>Every sound control is a DAW parameter. Record your knob moves, from the plugin or from the synth itself. The project remembers the sound.</p></div>
+        <div class="card"><span class="k">PRESETS</span><h3>All 400 slots, named</h3><p>Browse banks A to D by name, then load, rename and save. Every save is read back from the synth to check it.</p></div>
+        <div class="card"><span class="k">GLOBAL</span><h3>Settings and tuning</h3><p>Global settings with readable names, per-note tuning and the unison chord.</p></div>
+        <div class="card"><span class="k">TEMPO</span><h3>Tempo &amp; LFO sync</h3><p>Copy your DAW's tempo to the synth, and set the LFO speed from a note length.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="sub">One installer gives you the app, the VST3 plugin and the Audio Unit. Pick the ones you want.</p>
+      <ol class="steps">
+        <li><strong>Download</strong> the disk image, open it and run the installer. macOS asks you once to allow it: <a href="assets/Read-Me-First.pdf">Read Me First</a> shows how.</li>
+        <li><strong>Connect</strong> the PRO-800 over USB, or through a MIDI interface, and pick the port in the editor.</li>
+        <li><strong>Play.</strong> Load "PRO-800 Editor" as a VST3 or Audio Unit instrument and pick your audio interface inputs in its settings. Your synth now plays like a soft synth. You can also use the app on its own. All of it is in the <a href="assets/PRO-800-Editor-Manual.pdf">manual</a>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="support" class="support">
+    <div class="wrap">
+      <span class="heart">♥</span>
+      <h2>Free, and kept that way by you</h2>
+      <p class="sub">The PRO-800 Editor is freeware. If it saves you time at the synth, a donation helps keep it going.</p>
+      <a class="btn donate" href="https://ko-fi.com/dklaudio" target="_blank" rel="noopener">♥ Donate</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© dklAudio · Freeware: free to use and to share. It must not be sold.</div>
+    <div>Not made by or affiliated with Behringer. PRO-800 is a trademark of its owner.<br>VST is a registered trademark of Steinberg Media Technologies GmbH.</div>
+  </div>
+</footer>
+
+<script>
+  // Play with sound. Browsers refuse sound until the visitor clicks, taps or presses a key, so then the
+  // video plays muted, shows a "Tap for sound" button, and turns the sound on at the first interaction.
+  (function () {
+    var v = document.getElementById("ad"), b = document.getElementById("sound");
+    var events = ["click", "keydown", "touchend"];
+    function sound() {
+      // Runs after the video's own controls have handled the same click.
+      setTimeout(function () { v.muted = false; v.volume = 1; v.play(); b.hidden = true; }, 0);
+      events.forEach(function (e) { removeEventListener(e, sound); });
+    }
+    v.addEventListener("volumechange", function () { if (!v.muted) b.hidden = true; });
+    // Played once: a later click elsewhere doesn't start it again.
+    v.addEventListener("ended", function () {
+      b.hidden = true;
+      events.forEach(function (e) { removeEventListener(e, sound); });
+    });
+    v.muted = false; v.volume = 1;
+    v.play().catch(function () {
+      v.muted = true; v.play(); b.hidden = false;
+      events.forEach(function (e) { addEventListener(e, sound); });
+    });
+  })();
+</script>
+</body>
+</html>
