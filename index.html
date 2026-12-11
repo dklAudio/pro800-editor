@@ -67,6 +67,8 @@
   h1 { font-size: clamp(38px, 5.4vw, 62px); line-height: 1.04; margin: 22px 0 18px; letter-spacing: -.02em; }
   h1 em { font-style: normal; color: var(--led); }
   .lead { font-size: 20px; color: var(--quiet); max-width: 34em; margin: 0 0 32px; }
+  .install-dl { margin: 22px 0 12px; }
+  .install-dl + .meta { margin: 0 0 28px; }
   .ctas { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
   .btn {
     display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 8px;
@@ -171,13 +173,8 @@
         <h1>See every knob.<br><em>No more number codes.</em></h1>
         <p class="lead">A free plugin and app for the Behringer PRO-800, for Mac, as VST3 and Audio Unit. It plays like any instrument plugin, with the synth's sound coming back on the same track. Every parameter is shown by name, and your presets are no longer limited to 400 slots.</p>
         <div class="ctas">
-          <a class="btn download" href="https://github.com/dklAudio/pro800-editor/releases/latest/download/PRO-800-Editor-Mac.dmg">Mac Silicon</a>
-          <a class="btn download" href="https://github.com/dklAudio/pro800-editor/releases/download/intel-mac-0.4.4/PRO-800-Editor-Mac-Intel.zip">Mac Intel</a>
-          <a class="btn download" href="https://github.com/dklAudio/pro800-editor/releases/download/windows-beta-0.4.4/PRO-800-Editor-Windows-beta-Setup.exe">Windows (beta)</a>
-          <a class="btn download" href="https://github.com/dklAudio/pro800-editor/releases/download/linux-beta-0.4.4/PRO-800-Editor-Linux-beta.tar.gz">Linux (beta)</a>
           <a class="btn donate" href="https://ko-fi.com/dklaudio" target="_blank" rel="noopener">♥ Donate</a>
         </div>
-        <p class="meta">Version 0.4.4 · macOS 14+ (Apple silicon or Intel) · Windows 10+ (beta) · Ubuntu 22.04+ (beta) · <a href="assets/PRO-800-Editor-Manual.pdf">User manual (PDF)</a></p>
       </div>
       <div class="player">
         <button class="sound" id="sound" type="button" hidden>&#128266; Tap for sound</button>
@@ -227,6 +224,13 @@
     <div class="wrap">
       <h2>Install</h2>
       <p class="sub">One installer gives you the app, the VST3 plugin and the Audio Unit. Pick the ones you want.</p>
+      <div class="ctas install-dl">
+        <a class="btn download" href="https://github.com/dklAudio/pro800-editor/releases/latest/download/PRO-800-Editor-Mac.dmg">Mac Silicon</a>
+        <a class="btn download" href="https://github.com/dklAudio/pro800-editor/releases/download/intel-mac-0.4.4/PRO-800-Editor-Mac-Intel.zip">Mac Intel</a>
+        <a class="btn download" href="https://github.com/dklAudio/pro800-editor/releases/download/windows-beta-0.4.4/PRO-800-Editor-Windows-beta-Setup.exe">Windows (beta)</a>
+        <a class="btn download" href="https://github.com/dklAudio/pro800-editor/releases/download/linux-beta-0.4.4/PRO-800-Editor-Linux-beta.tar.gz">Linux (beta)</a>
+      </div>
+      <p class="meta">Version 0.4.4 · macOS 14+ (Apple silicon or Intel) · Windows 10+ (beta) · Ubuntu 22.04+ (beta) · <a href="assets/PRO-800-Editor-Manual.pdf">User manual (PDF)</a></p>
       <ol class="steps">
         <li><strong>Download</strong> the disk image, open it and run the installer. macOS asks you once to allow it: <a href="assets/Read-Me-First.pdf">Read Me First</a> shows how.</li>
         <li><strong>Connect</strong> the PRO-800 over USB, or through a MIDI interface, and pick the port in the editor.</li>
