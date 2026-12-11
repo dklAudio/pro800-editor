@@ -51,19 +51,12 @@
   nav a:hover { color: var(--ink); }
 
   /* Hero */
-  .hero { position: relative; overflow: hidden; padding: 72px 0 80px;
+  .hero { position: relative; overflow: hidden; padding: 72px 0 24px;
     background: radial-gradient(ellipse at 75% 40%, #3a1312 0%, transparent 60%); }
-  .hero-bg { position: absolute; inset: 0; perspective: 1100px; pointer-events: none; }
-  .hero-bg::before {
-    content: ""; position: absolute; inset: 0;
-    background: url("assets/synth-render.jpg") 70% 55% / cover no-repeat;
-    opacity: .55;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%);
-            mask-image: linear-gradient(90deg, transparent 0%, #000 50%);
-  }
-  .hero-bg::after { content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, var(--panel) 0%, rgba(26,26,27,.8) 35%, rgba(26,26,27,.25) 100%),
-                linear-gradient(0deg, var(--panel) 0%, transparent 30%); }
+  /* The whole photo, uncropped, under the headline. */
+  .hero-photo { display: block; width: min(1280px, 100%); height: auto; margin: 0 auto;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 90%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 90%, transparent 100%); }
   .hero .wrap { position: relative; z-index: 1; }
   .hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
   .led {
@@ -172,7 +165,6 @@
 
 <main>
   <div class="hero">
-    <div class="hero-bg" aria-hidden="true"></div>
     <div class="wrap">
       <div>
         <span class="led">PRO-800 EDITOR · FREE</span>
@@ -191,6 +183,7 @@
         <video id="ad" src="assets/ad-v2.mp4" poster="assets/poster-v2.jpg" autoplay playsinline controls preload="auto"></video>
       </div>
     </div>
+    <img class="hero-photo" src="assets/synth-render.jpg" alt="The PRO-800 Editor's panel, photographed close up" width="2400" height="1350">
   </div>
 
   <section id="features">
